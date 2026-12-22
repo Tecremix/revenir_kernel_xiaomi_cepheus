@@ -20,7 +20,7 @@ jobs:
 
       - name: Setup AnyKernel3 template for cepheus
         run: |
-          git clone --depth=1 https://github.com "$HOME/anykernel"
+          gh repo clone osm0sis/AnyKernel3 "$HOME/anykernel" -- --depth=1
           sed -i 's/kernel.string=.*/kernel.string=reVeniR-4030mAh-cepheus/' "$HOME/anykernel/anykernel.sh"
           sed -i 's/do.devicecheck=1/do.devicecheck=0/' "$HOME/anykernel/anykernel.sh"
           sed -i 's|BLOCK=/dev/block/platform/omap/omap_hsmmc.0/by-name/boot;|BLOCK=/dev/block/bootdevice/by-name/boot;|' "$HOME/anykernel/anykernel.sh"
