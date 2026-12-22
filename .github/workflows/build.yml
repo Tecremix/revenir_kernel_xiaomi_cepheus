@@ -1,0 +1,41 @@
+name: Build Cepheus Kernel (4030mAh)
+
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout kernel source
+        uses: actions/checkout@v4
+
+      - name: Install toolchain & dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-19 lld-19 llvm-19 flex bison bc libssl-dev zip \
+            binutils-aarch64-linux-gnu gcc-arm-linux-gnueabi cpio git curl
+
+      - name: Setup AnyKernel3 template for cepheus
+        run: |
+          git clone --depth=1 https://github.com "$HOME/anykernel"
+          sed -i 's/kernel.string=.*/kernel.string=reVeniR-4030mAh-cepheus/' "$HOME/anykernel/anykernel.sh"
+          sed -i 's/do.devicecheck=1/do.devicecheck=0/' "$HOME/anykernel/anykernel.sh"
+          sed -i 's|BLOCK=/dev/block/platform/omap/omap_hsmmc.0/by-name/boot;|BLOCK=/dev/block/bootdevice/by-name/boot;|' "$HOME/anykernel/anykernel.sh"
+          sed -i 's/IS_SLOT_DEVICE=0;/IS_SLOT_DEVICE=0;/' "$HOME/anykernel/anykernel.sh"
+
+      - name: Build Kernel
+        run: |
+          chmod +x ./build.sh
+          ./build.sh
+
+      - name: Upload AnyKernel3 ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: cepheus-kernel-4030mAh
+          path: |
+            ../*.zip
+            out/arch/arm64/boot/Image.gz-dtb
+            out/arch/arm64/boot/dtbo.img
