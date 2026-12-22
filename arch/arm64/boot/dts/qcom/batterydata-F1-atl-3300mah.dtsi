@@ -41,8 +41,6 @@ qcom,scud {
 	qcom,gui-version = "PM855GUI - 1.0.0.13";
 	qcom,hold-soc-while-full;
 	qcom,linearize-soc;
-	qcom,tcss-enable;
-	qcom,bass-enable;
 	qcom,fg-profile-data = [
 		 09 00 D1 E3
 		 5B D4 39 DB
