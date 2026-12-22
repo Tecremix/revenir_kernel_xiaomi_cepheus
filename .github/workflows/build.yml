@@ -12,6 +12,12 @@ jobs:
       - name: Checkout kernel source
         uses: actions/checkout@v4
 
+      - name: Checkout AnyKernel3 template
+        uses: actions/checkout@v4
+        with:
+          repository: osm0sis/AnyKernel3
+          path: anykernel_tmp
+
       - name: Install toolchain & dependencies
         run: |
           sudo apt-get update
@@ -20,11 +26,10 @@ jobs:
 
       - name: Setup AnyKernel3 template for cepheus
         run: |
-          gh repo clone osm0sis/AnyKernel3 "$HOME/anykernel" -- --depth=1
+          mv anykernel_tmp "$HOME/anykernel"
           sed -i 's/kernel.string=.*/kernel.string=reVeniR-4030mAh-cepheus/' "$HOME/anykernel/anykernel.sh"
           sed -i 's/do.devicecheck=1/do.devicecheck=0/' "$HOME/anykernel/anykernel.sh"
           sed -i 's|BLOCK=/dev/block/platform/omap/omap_hsmmc.0/by-name/boot;|BLOCK=/dev/block/bootdevice/by-name/boot;|' "$HOME/anykernel/anykernel.sh"
-          sed -i 's/IS_SLOT_DEVICE=0;/IS_SLOT_DEVICE=0;/' "$HOME/anykernel/anykernel.sh"
 
       - name: Build Kernel
         run: |
